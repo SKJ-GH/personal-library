@@ -6,7 +6,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { catalogCsv, novelsCsv } = require('./fixtures');
 
-const appRoot = path.resolve(__dirname, '../..');
+const appRoot = path.resolve(__dirname, '../../..');
 let browser;
 let server;
 let appUrl;
@@ -58,6 +58,12 @@ class LibraryWorld extends World {
     this.page = await this.context.newPage();
     this.pageErrors = [];
     this.page.on('pageerror', error => this.pageErrors.push(error.message));
+
+    await this.page.route('https://assets.test/**', route => route.fulfill({
+      status: 200,
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"></svg>'
+    }));
 
     await this.page.route('https://docs.google.com/**', async route => {
       if (this.syncMode === 'offline') {

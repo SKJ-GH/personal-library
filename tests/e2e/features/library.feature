@@ -5,6 +5,7 @@ Feature: Personal library UI
 
   Background:
     Given the catalog has loaded
+    When I select the "List" view
 
   Scenario: Show catalog summary and collapsed shelves
     Then the page heading should be "Personal Library"
@@ -104,3 +105,29 @@ Feature: Personal library UI
   Scenario: Search results automatically open matching shelves
     When I search for "Bravo"
     Then the "North Shelf" group should be "expanded"
+
+  Scenario: Browse the visual bookshelf and book details
+    When I select the "Spine" view
+    Then the "Spine" view should be selected
+    And the visible shelf names should be:
+      | North Shelf |
+      | South Shelf |
+    And the visible book titles should be:
+      | Alpha Title |
+      | Bravo Story |
+      | Charlie Tale |
+      | Delta Novel |
+    And the spine for "Alpha Title" should use the custom image and color
+    And the spines should be 24 by 148 pixels
+    When I open the details for "Alpha Title"
+    Then the book detail dialog should be open
+    And the book detail title should be "Alpha Title"
+    And the book detail group should be "North Shelf"
+    And the book detail cover should use "https://assets.test/alpha-cover.svg"
+    When I close book details
+    Then the book detail dialog should be closed
+
+  Scenario: Show fallback cover art when no cover URL or ISBN exists
+    When I select the "Spine" view
+    And I open the details for "Bravo Story"
+    Then the book detail cover fallback should show "Bravo Story"

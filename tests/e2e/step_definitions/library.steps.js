@@ -49,24 +49,36 @@ When('I set the viewport to {int} by {int}', async function (width, height) {
   await this.page.setViewportSize({ width, height });
 });
 
+When('I select the {string} view', async function (view) {
+  const button = view === 'List' ? '#viewListBtn' : '#viewSpineBtn';
+  await this.page.locator(button).click();
+});
+
+When('I open the details for {string}', async function (title) {
+  await this.page.locator(`#shelfList .book-spine[aria-label=${JSON.stringify(title)}]`).click();
+});
+
 Then('the page heading should be {string}', async function (heading) {
   assert.equal(await this.page.locator('#pageTitle').textContent(), heading);
 });
 
 Then('the visible book titles should be:', async function (dataTable) {
   const expected = dataTable.raw().map(row => row[0]);
-  const titles = await this.page.locator('#shelfList .book-title:visible').allTextContents();
+  const isSpineView = await this.page.locator('#viewSpineBtn').getAttribute('aria-pressed') === 'true';
+  const titles = isSpineView
+    ? await this.page.locator('#shelfList .book-spine .spine-title-v').allTextContents()
+    : await this.page.locator('#shelfList .book-title:visible').allTextContents();
   assert.deepEqual(titles, expected);
 });
 
 Then('the visible shelf names should be:', async function (dataTable) {
   const expected = dataTable.raw().map(row => row[0]);
-  const names = await this.page.locator('#shelfList .shelf-name').allTextContents();
+  const names = await this.page.locator('#shelfList .shelf-name, #shelfList .shelf-plaque').allTextContents();
   assert.deepEqual(names, expected);
 });
 
 Then('the catalog should contain {int} titles', async function (count) {
-  assert.equal(await this.page.locator('#shelfList .book-title').count(), count);
+  assert.equal(await this.page.locator('#shelfList .book-spine, #shelfList .book-title').count(), count);
 });
 
 Then('the empty message should be {string}', async function (message) {
@@ -174,4 +186,49 @@ Then('the Top 100 summary should be hidden', async function () {
 
 Then('the library search placeholder should be {string}', async function (placeholder) {
   assert.equal(await this.page.locator('#searchInput').getAttribute('placeholder'), placeholder);
+});
+
+Then('the {string} view should be selected', async function (view) {
+  const button = view === 'List' ? '#viewListBtn' : '#viewSpineBtn';
+  assert.equal(await this.page.locator(button).getAttribute('aria-pressed'), 'true');
+});
+
+Then('the spine for {string} should use the custom image and color', async function (title) {
+  const spine = this.page.locator(`#shelfList .book-spine[aria-label=${JSON.stringify(title)}]`);
+  assert.ok((await spine.getAttribute('class')).includes('has-spine-img'));
+  const style = await spine.getAttribute('style');
+  assert.match(style, /background-color:#123456/i);
+  assert.match(style, /https:\/\/assets\.test\/alpha-spine\.svg/);
+});
+
+Then('the spines should be {int} by {int} pixels', async function (width, height) {
+  const box = await this.page.locator('#shelfList .book-spine').first().boundingBox();
+  assert.ok(box);
+  assert.equal(box.width, width);
+  assert.equal(box.height, height);
+});
+
+Then('the book detail dialog should be open', async function () {
+  assert.equal(await this.page.locator('#bookDetailModal').evaluate(dialog => dialog.open), true);
+});
+
+Then('the book detail dialog should be closed', async function () {
+  assert.equal(await this.page.locator('#bookDetailModal').evaluate(dialog => dialog.open), false);
+});
+
+Then('the book detail title should be {string}', async function (title) {
+  assert.equal(await this.page.locator('#bookDetailBody .detail-title').textContent(), title);
+});
+
+Then('the book detail group should be {string}', async function (group) {
+  assert.equal(await this.page.locator('#bookDetailBody .detail-group').textContent(), group);
+});
+
+Then('the book detail cover should use {string}', async function (url) {
+  const image = this.page.locator('#bookDetailBody .cover-img');
+  assert.equal(await image.getAttribute('src'), url);
+});
+
+Then('the book detail cover fallback should show {string}', async function (title) {
+  assert.equal(await this.page.locator('#bookDetailBody .cover-fallback-title').textContent(), title);
 });

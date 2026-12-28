@@ -6,6 +6,7 @@ Feature: Novel series UI
   Background:
     Given the catalog has loaded
     When I switch to the "Novels" tab
+    And I select the "List" view
 
   Scenario: Show novel summary and series navigation state
     Then the page heading should be "Novel Series"
@@ -60,3 +61,14 @@ Feature: Novel series UI
     Then the page heading should be "Personal Library"
     And the Top 100 summary should be visible
     And the "Library" navigation tab should be selected
+
+  Scenario: Browse novels in Spine view and open book details
+    When I select the "Spine" view
+    Then the "Spine" view should be selected
+    And the visible book titles should be:
+      | First Volume |
+      | Second Volume |
+      | Standalone Start |
+    When I open the details for "First Volume"
+    Then the book detail title should be "First Volume"
+    And the book detail group should be "Series One · Book #1"
