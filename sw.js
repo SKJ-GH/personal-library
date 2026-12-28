@@ -1,8 +1,7 @@
-const CACHE_NAME = 'personal-library-v6';
+const CACHE_NAME = 'personal-library-v7';
 const APP_SHELL = [
   './',
   './index.html',
-  './core.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -28,6 +27,14 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   // Always try network first for Google Sheets CSV data
   if (url.hostname.includes('docs.google.com') || url.hostname.includes('googleusercontent.com')) {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Pass through external cover/spine artwork with network-first fallback
+  if (url.origin !== self.location.origin) {
     event.respondWith(
       fetch(event.request).catch(() => caches.match(event.request))
     );

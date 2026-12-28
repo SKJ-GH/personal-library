@@ -1,13 +1,14 @@
 # Personal Library Catalog (PWA)
 
-A minimalist, offline-ready Progressive Web App (PWA) for organizing a personal book collection and novel series. Hosted as a static site on **GitHub Pages** and backed live by **Google Sheets**—so new books and reading progress sync automatically without redeploying the app.
+A minimalist, offline-ready Progressive Web App (PWA) for organizing a personal book collection and novel series. Hosted as a static site on **GitHub Pages** and backed live by **Google Sheets**—so new books, covers, spines, and reading progress sync automatically without redeploying the app.
 
 ## Features
 
 - **Two Dedicated Views:** Switch between **Library** (standalone books & classics organized by shelf) and **Novels** (multi-book series ordered by reading sequence) via a fixed bottom tab bar.
+- **List & Visual Bookshelf (Spine) Modes:** Toggle effortlessly between the compact **Option 4 Book Spine List** and a **Visual Bookshelf** with uniform slim clothbound spines (`24px × 148px`), category shelf plaques, and center-aligned top Read bookmark ribbons.
+- **Book Detail Modal & Real Covers:** Tap any book spine or list row to inspect its front cover artwork (synced via `Cover URL` or Open Library fallback), author, shelf/series, Top 100 status, and Read status.
 - **Native iOS-Style Top Bar:** Slim top utility bar for sync status, version history, manual sync, and Dark Mode, paired with a full-width large serif page heading cleanly cleared below the iOS status bar.
-- **Slim Book Spine Layout:** Color-coded left spines highlight **Penguin Top 100 Classics** (green), **Recent** additions (gold), and **Standard** titles (neutral) at a glance.
-- **Reading Progress Tracking:** Completed books soften in contrast with a right-aligned bookmark ribbon icon, paired with shelf/series read tallies, hairline progress bars, and a live read counter in the stats bar.
+- **Reading Progress Tracking:** Completed books soften in contrast with a right-aligned bookmark ribbon icon in List mode (and a top-center ribbon in Spine mode), paired with shelf/series read tallies, hairline progress bars, and a live read counter in the stats bar.
 - **Instant Search & Stackable Filters:** Full-width search across titles, authors, and shelves/series, plus **Top 100 Only**, **Recent**, and **Expand All / Collapse All** controls.
 - **Dark Mode & Mobile-First Design:** Warm light and charcoal dark themes that follow system appearance with a manual header toggle, tuned for one-handed mobile browsing.
 - **Built-in Version History:** Tap the version badge in the top utility bar to view the in-app changelog anytime.
@@ -36,6 +37,9 @@ The app separates the **UI** (hosted once on GitHub Pages) from the **data** (st
 | `Top 100 Rank` | Rank number (if applicable) |
 | `Revision` | Integer batch number used by the **Recent** filter |
 | `Read` | `Yes` / `No` reading status |
+| `Cover URL` *(optional)* | Direct image URL for front cover artwork |
+| `Spine URL` *(optional)* | Direct image URL for custom book spine artwork |
+| `Spine Color` *(optional)* | Hex color code (e.g. `#2b4538`) for clothbound spine |
 
 **`Novels` tab**
 | Column | Description |
@@ -46,6 +50,9 @@ The app separates the **UI** (hosted once on GitHub Pages) from the **data** (st
 | `Author` | Author name |
 | `Revision` | Integer batch number used by the **Recent** filter |
 | `Read` | `Yes` / `No` reading status |
+| `Cover URL` *(optional)* | Direct image URL for front cover artwork |
+| `Spine URL` *(optional)* | Direct image URL for custom book spine artwork |
+| `Spine Color` *(optional)* | Hex color code for clothbound spine |
 
 ## Project Files
 
@@ -53,30 +60,12 @@ The app separates the **UI** (hosted once on GitHub Pages) from the **data** (st
 - `manifest.json` — Web App Manifest for standalone home-screen installation
 - `sw.js` — Service Worker for offline caching and network-first data fetching
 - `icon-192.png` / `icon-512.png` — Home-screen app icons
-- `features/` — Cucumber scenarios and Playwright support for deterministic browser UI checks
-
-## UI Tests
-
-Install dependencies and the Chromium browser once, then run the Cucumber/Playwright suite:
-
-```sh
-npm ci
-npx playwright install chromium
-npm run test:e2e
-```
-
-The run writes a detailed HTML report to `reports/cucumber-report.html`, including each
-scenario and its passed/failed status. In GitHub Actions, download the `cucumber-ui-report`
-artifact from the workflow run to view it.
-
-The browser suite serves the app locally and stubs Google Sheets with fixture catalogs, so it
-does not need network access or modify live data. Scenarios cover catalog summaries, search,
-filters and their combinations, shelf/series navigation and expansion, reading order, theme
-persistence, version history, offline sync fallback, and mobile/desktop viewport layout.
-`npm run check` runs both the existing Node.js unit tests and the browser UI suite. CI installs
-Chromium and runs both suites on pushes and pull requests.
 
 ## Version History
+
+### v1.6 — Visual Bookshelf (Spine View) & Book Detail Modal
+- Added a 2-way **List | Spine** view toggle across both Library and Novels, featuring uniform slim clothbound spines (`24px × 148px`), `8.5px` serif titles (no author text), center-aligned top Read bookmark ribbons, and category plaques on each shelf.
+- Added a read-only **Book Detail Modal** displaying front cover artwork (with `Cover URL`, Open Library, and clothbound fallbacks) plus optional `Spine URL` and `Spine Color` sync support from Google Sheets.
 
 ### v1.5 — iOS Top Utility Bar & Safe-Area Polish
 - Moved sync status, version badge, Sync button, and Dark Mode toggle into a slim native iOS top utility bar with improved Dynamic Island / status bar clearance.
