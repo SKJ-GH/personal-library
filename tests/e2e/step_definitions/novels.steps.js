@@ -46,6 +46,10 @@ Then('the version history should include {string}', async function (release) {
   assert.ok(await this.page.locator('#changelogBody').textContent().then(text => text.includes(release)));
 });
 
+When('I close book details', async function () {
+  await this.page.locator('#closeDetailBtn').click();
+});
+
 Then('the offline cached status should be shown', async function () {
   assert.match(await this.page.locator('#statusText').textContent(), /^Offline \/ cached/);
 });

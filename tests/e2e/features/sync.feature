@@ -5,6 +5,7 @@ Feature: Catalog synchronization
 
   Scenario: Preserve the loaded catalog when a later sync fails
     Given the catalog has loaded
+    And I select the "List" view
     When I set sync to offline and sync again
     Then the offline cached status should be shown
     And the catalog data should remain visible
