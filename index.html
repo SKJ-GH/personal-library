@@ -680,6 +680,14 @@
     .book-spine::before { top: 8px; }
     .book-spine::after { bottom: 8px; }
 
+    /* Extra clearance between bottom clothbound band and Novel book number */
+    .book-spine.is-novel {
+      padding-bottom: 22px;
+    }
+    .book-spine.is-novel::after {
+      bottom: 18px;
+    }
+
     .book-spine.has-spine-img::before,
     .book-spine.has-spine-img::after {
       display: none;
@@ -717,31 +725,24 @@
       pointer-events: none;
     }
 
+    .book-spine.is-novel .spine-title-v {
+      max-height: 108px;
+    }
+
     .book-spine.has-spine-img .spine-title-v {
       display: none;
     }
 
-    .spine-top100-dot {
-      position: absolute;
-      bottom: 4px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: #6ee7b7;
-      box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
-      pointer-events: none;
-    }
-
+    /* Horizontally centered Novel book number with crisp gap below bottom band */
     .spine-novel-num {
       position: absolute;
-      bottom: 3px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 7px;
+      bottom: 4px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 7.5px;
       font-weight: 700;
-      color: rgba(255, 255, 255, 0.78);
+      color: rgba(255, 255, 255, 0.84);
       line-height: 1;
       pointer-events: none;
     }
@@ -795,14 +796,6 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-    }
-
-    .key-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: inline-block;
     }
 
     .empty-state {
@@ -1034,6 +1027,16 @@
       color: var(--gold);
     }
 
+    .detail-completed {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .detail-completed strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
     /* Version History List */
     .changelog-list {
       display: flex;
@@ -1095,7 +1098,7 @@
           <span class="status-dot" id="statusDot"></span>
           <span id="statusText">Loading catalog...</span>
           <span class="sync-sep">·</span>
-          <button class="version-badge" id="versionBtn" type="button" title="View Version History" aria-label="View Version History">v1.6</button>
+          <button class="version-badge" id="versionBtn" type="button" title="View Version History" aria-label="View Version History">v1.7</button>
         </div>
         <div class="header-actions">
           <button class="icon-btn" id="syncBtn" title="Sync from Google Sheet" aria-label="Sync from Google Sheet">↻ Sync</button>
@@ -1143,7 +1146,6 @@
 
     <div class="shelf-key-bar hidden" id="shelfKeyBar">
       <span class="key-item"><svg width="9" height="12" viewBox="0 0 24 24" fill="var(--accent)" aria-hidden="true"><path d="M6 2h12a1 1 0 0 1 1 1v19l-7-4.5L5 22V3a1 1 0 0 1 1-1z"/></svg>Read</span>
-      <span class="key-item" id="keyTop100Item"><span class="key-dot"></span>Top 100</span>
       <span class="key-item">Tap any spine for cover</span>
     </div>
 
@@ -1189,22 +1191,21 @@
     </div>
   </dialog>
 
-  <script src="./core.js"></script>
   <script>
-    const APP_VERSION = 'v1.6';
+    const APP_VERSION = 'v1.7';
     const CATALOG_CSV_URL = "https://docs.google.com/spreadsheets/d/1ABovXehFk-HIWvUA3Bmgvph3rbt6oZsqAHqyVP7ouXM/gviz/tq?tqx=out:csv&sheet=Catalog";
     const NOVELS_CSV_URL = "https://docs.google.com/spreadsheets/d/1ABovXehFk-HIWvUA3Bmgvph3rbt6oZsqAHqyVP7ouXM/gviz/tq?tqx=out:csv&sheet=Novels";
 
-    const STORAGE_KEY_BOOKS = 'personal_library_books_v6';
-    const STORAGE_KEY_NOVELS = 'personal_library_novels_v4';
+    const STORAGE_KEY_BOOKS = 'personal_library_books_v7';
+    const STORAGE_KEY_NOVELS = 'personal_library_novels_v5';
     const STORAGE_KEY_SYNCED = 'personal_library_last_synced_v1';
     const STORAGE_KEY_THEME = 'personal_library_theme_v1';
     const STORAGE_KEY_VIEW = 'personal_library_view_v1';
 
-    const FALLBACK_BOOKS = [{"shelf": "British Classics", "title": "Pride and Prejudice", "author": "Jane Austen", "top100": true, "rank": 1, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "British Classics", "title": "Sense and Sensibility", "author": "Jane Austen", "top100": true, "rank": 76, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "British Classics", "title": "Jane Eyre", "author": "Charlotte Brontë", "top100": true, "rank": 10, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "British Classics", "title": "Wuthering Heights", "author": "Emily Brontë", "top100": true, "rank": 71, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "British Classics", "title": "Alice in Wonderland", "author": "Lewis Carroll", "top100": false, "rank": null, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "British Classics", "title": "Robinson Crusoe", "author": "Daniel Defoe", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "British Classics", "title": "A Christmas Carol", "author": "Charles Dickens", "top100": true, "rank": 78, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "British Classics", "title": "A Tale of Two Cities", "author": "Charles Dickens", "top100": true, "rank": 57, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "British Classics", "title": "David Copperfield", "author": "Charles Dickens", "top100": true, "rank": 83, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "British Classics", "title": "Great Expectations", "author": "Charles Dickens", "top100": true, "rank": 33, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "British Classics", "title": "Hard Times", "author": "Charles Dickens", "top100": true, "rank": 100, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "British Classics", "title": "Oliver Twist", "author": "Charles Dickens", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "British Classics", "title": "Ulysses", "author": "James Joyce", "top100": true, "rank": 49, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "British Classics", "title": "Lady Chatterley's Lover", "author": "D. H. Lawrence", "top100": true, "rank": 46, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "British Classics", "title": "1984", "author": "George Orwell", "top100": true, "rank": 25, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "World Classics", "title": "Don Quixote", "author": "Miguel de Cervantes", "top100": true, "rank": 68, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "World Classics", "title": "Crime and Punishment", "author": "Fyodor Dostoyevsky", "top100": true, "rank": 11, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "World Classics", "title": "The Great Gatsby", "author": "F. Scott Fitzgerald", "top100": true, "rank": 3, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "World Classics", "title": "Les Misérables", "author": "Victor Hugo", "top100": true, "rank": 16, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "World Classics", "title": "To Kill a Mockingbird", "author": "Harper Lee", "top100": true, "rank": 2, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "World Classics", "title": "Moby-Dick", "author": "Herman Melville", "top100": true, "rank": 17, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "World Classics", "title": "Anna Karenina", "author": "Leo Tolstoy", "top100": true, "rank": 59, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "World Classics", "title": "War and Peace", "author": "Leo Tolstoy", "top100": true, "rank": 32, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "World Classics", "title": "The Adventures of Huckleberry Finn", "author": "Mark Twain", "top100": true, "rank": 73, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "World Classics", "title": "The Adventures of Tom Sawyer", "author": "Mark Twain", "top100": false, "rank": null, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "Mystery & Adventure", "title": "The Complete Sherlock Holmes Collection", "author": "Arthur Conan Doyle", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "Mystery & Adventure", "title": "The Lost World", "author": "Arthur Conan Doyle", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "Mystery & Adventure", "title": "The Count of Monte Cristo", "author": "Alexandre Dumas", "top100": true, "rank": 47, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "Mystery & Adventure", "title": "The Three Musketeers", "author": "Alexandre Dumas", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "Mystery & Adventure", "title": "Around the World in 80 Days", "author": "Jules Verne", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "Mystery & Adventure", "title": "The Invisible Man", "author": "H. G. Wells", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "Mystery & Adventure", "title": "The Time Machine", "author": "H. G. Wells", "top100": true, "rank": 63, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "Mystery & Adventure", "title": "The War of the Worlds", "author": "H. G. Wells", "top100": false, "rank": null, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "Self-Improvement", "title": "Jonathan Livingston Seagull", "author": "Richard Bach", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "Self-Improvement", "title": "How to Win Friends and Influence People", "author": "Dale Carnegie", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "Self-Improvement", "title": "The Alchemist", "author": "Paulo Coelho", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "Self-Improvement", "title": "Men Are from Mars, Women Are from Venus", "author": "John Gray", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "Self-Improvement", "title": "Zero to One", "author": "Peter Thiel", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "Self-Improvement", "title": "Bulletproof Memory", "author": "(Memory & Study Guide)", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "History & Biography", "title": "History of Cleopatra, Queen of Egypt", "author": "Jacob Abbott", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "History & Biography", "title": "Freedom at Midnight", "author": "Larry Collins & Dominique Lapierre", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "History & Biography", "title": "The Making of a Nation: The Beginnings of Israel's History", "author": "Charles Foster Kent", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"shelf": "Religion & Faith", "title": "All About Jesus", "author": "Roger Quy", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}];
-    const FALLBACK_NOVELS = [{"series": "Harry Potter", "bookNum": 1, "title": "Philosopher's Stone", "author": "J. K. Rowling", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "Harry Potter", "bookNum": 2, "title": "Chamber of Secrets", "author": "J. K. Rowling", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "Harry Potter", "bookNum": 3, "title": "Prisoner of Azkaban", "author": "J. K. Rowling", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "Harry Potter", "bookNum": 4, "title": "Goblet of Fire", "author": "J. K. Rowling", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "Harry Potter", "bookNum": 5, "title": "Order of the Phoenix", "author": "J. K. Rowling", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "Harry Potter", "bookNum": 6, "title": "Half-Blood Prince", "author": "J. K. Rowling", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "Harry Potter", "bookNum": 7, "title": "Deathly Hallows", "author": "J. K. Rowling", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "The Hardy Boys", "bookNum": 1, "title": "The Tower Treasure", "author": "Franklin W. Dixon", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "The Hardy Boys", "bookNum": 2, "title": "The House on the Cliff", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "The Hardy Boys", "bookNum": 3, "title": "The Secret of the Old Mill", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "The Hardy Boys", "bookNum": 4, "title": "The Missing Chums", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "The Hardy Boys", "bookNum": 5, "title": "Hunting for Hidden Gold", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "The Hardy Boys", "bookNum": 6, "title": "The Shore Road Mystery", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "The Hardy Boys", "bookNum": 7, "title": "The Secret of the Caves", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "The Hardy Boys", "bookNum": 8, "title": "The Mystery of Cabin Island", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "The Hardy Boys", "bookNum": 9, "title": "The Great Airport Mystery", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "Dark Skies Saga", "bookNum": 1, "title": "Echoes of the Dark Sun", "author": "Joseph A. Sackett", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "Dark Skies Saga", "bookNum": 2, "title": "Dark Horizon", "author": "Joseph A. Sackett", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}, {"series": "Dark Skies Saga", "bookNum": 3, "title": "Veiled Shadows", "author": "Joseph A. Sackett", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": ""}];
-    const DEFAULT_ISBNS = {"Pride and Prejudice": "9780141439518", "Sense and Sensibility": "9780141439662", "Jane Eyre": "9780141441146", "Wuthering Heights": "9780141439556", "Alice in Wonderland": "9780141439761", "Robinson Crusoe": "9780141439822", "A Christmas Carol": "9780140439052", "A Tale of Two Cities": "9780141439600", "David Copperfield": "9780140439441", "Great Expectations": "9780141439563", "Hard Times": "9780141439679", "Oliver Twist": "9780141439747", "Ulysses": "9780141182803", "Lady Chatterley's Lover": "9780141441498", "1984": "9780451524935", "Don Quixote": "9780142437230", "Crime and Punishment": "9780140449136", "The Great Gatsby": "9780743273565", "Les Misérables": "9780451419439", "To Kill a Mockingbird": "9780060935467", "Moby-Dick": "9780142437247", "Anna Karenina": "9780143035008", "War and Peace": "9780140447934", "The Adventures of Huckleberry Finn": "9780142437179", "The Adventures of Tom Sawyer": "9780143039563", "The Complete Sherlock Holmes Collection": "9780553328257", "The Lost World": "9780140439199", "The Count of Monte Cristo": "9780140449266", "The Three Musketeers": "9780140449273", "Around the World in 80 Days": "9780140449068", "The Invisible Man": "9780141439983", "The Time Machine": "9780141439976", "The War of the Worlds": "9780141441030", "Jonathan Livingston Seagull": "9780743278904", "How to Win Friends and Influence People": "9780671027032", "The Alchemist": "9780062315007", "Men Are from Mars, Women Are from Venus": "9780060574215", "Zero to One": "9780804139298", "Freedom at Midnight": "9780006388517", "Philosopher's Stone": "9780747532743", "Chamber of Secrets": "9780747538486", "Prisoner of Azkaban": "9780747546290", "Goblet of Fire": "9780747550990", "Order of the Phoenix": "9780747551003", "Half-Blood Prince": "9780747581086", "Deathly Hallows": "9780747591054", "The Tower Treasure": "9780448089010", "The House on the Cliff": "9780448089027", "The Secret of the Old Mill": "9780448089034", "The Missing Chums": "9780448089041", "Hunting for Hidden Gold": "9780448089058", "The Shore Road Mystery": "9780448089065", "The Secret of the Caves": "9780448089072", "The Mystery of Cabin Island": "9780448089089", "The Great Airport Mystery": "9780448089096"};
-    const CHANGELOG = [{"version": "v1.6", "title": "Visual Bookshelf (Spine View) & Book Detail Modal", "changes": ["Added a 2-way List | Spine view toggle across both Library and Novels, with uniform slim clothbound spines (24px × 148px), 8.5px serif titles, center-aligned top Read bookmark ribbons, and category plaques on each shelf.", "Added a read-only Book Detail modal displaying front cover artwork (with Google Sheet Cover URL, Open Library, and hardcover fallbacks) plus optional Spine URL / Spine Color sync support."]}, {"version": "v1.5", "title": "iOS Top Utility Bar & Safe-Area Polish", "changes": ["Moved sync status, version badge, Sync button, and Dark Mode toggle into a slim native iOS top utility bar with improved Dynamic Island / status bar clearance.", "Placed Personal Library and Novel Series as dedicated full-width large serif headings below the utility bar so titles are never clipped."]}, {"version": "v1.4", "title": "Read Status, Progress Tracking & Version History", "changes": ["Added Read (Yes/No) sync support with softened completed rows and a dedicated right-aligned bookmark ribbon icon.", "Added shelf/series read tallies, hairline progress bars, a bold read count in Total Books, and this tappable version badge; removed Top 100 rank pills from rows."]}, {"version": "v1.3", "title": "Bottom Navigation & Book Spine Redesign", "changes": ["Moved Library | Novels to a frosted-glass bottom tab bar and added informative subtitles to collapsed shelves and series.", "Replaced table rows with the Slim Book Spine list for both Library and Novels."]}, {"version": "v1.2", "title": "Novels Section & Dark Mode", "changes": ["Added a separate Novels view backed by a second Google Sheet tab, grouped by series and sorted by Book #.", "Replaced the settings icon with a system-aware Dark Mode toggle and tightened spacing with shelves collapsed by default."]}, {"version": "v1.1", "title": "Revision Tracking & Two-Row Controls", "changes": ["Added Revision column support and a Recent filter to view only the latest batch of added books.", "Moved the search bar to a full-width top row with Top 100 Only, Recent, and Expand All on the second row."]}, {"version": "v1.0", "title": "Initial Standalone PWA", "changes": ["Launched standalone installable PWA on GitHub Pages with live Google Sheets CSV sync, offline caching, expandable shelves, search, and Penguin Top 100 tracking."]}];
+    const FALLBACK_BOOKS = [{"shelf": "British Classics", "title": "Pride and Prejudice", "author": "Jane Austen", "top100": true, "rank": 1, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "British Classics", "title": "Sense and Sensibility", "author": "Jane Austen", "top100": true, "rank": 76, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "British Classics", "title": "Jane Eyre", "author": "Charlotte Brontë", "top100": true, "rank": 10, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "British Classics", "title": "Wuthering Heights", "author": "Emily Brontë", "top100": true, "rank": 71, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "British Classics", "title": "Alice in Wonderland", "author": "Lewis Carroll", "top100": false, "rank": null, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "British Classics", "title": "Robinson Crusoe", "author": "Daniel Defoe", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "British Classics", "title": "A Christmas Carol", "author": "Charles Dickens", "top100": true, "rank": 78, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "British Classics", "title": "A Tale of Two Cities", "author": "Charles Dickens", "top100": true, "rank": 57, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "British Classics", "title": "David Copperfield", "author": "Charles Dickens", "top100": true, "rank": 83, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "British Classics", "title": "Great Expectations", "author": "Charles Dickens", "top100": true, "rank": 33, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "British Classics", "title": "Hard Times", "author": "Charles Dickens", "top100": true, "rank": 100, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "British Classics", "title": "Oliver Twist", "author": "Charles Dickens", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "British Classics", "title": "Ulysses", "author": "James Joyce", "top100": true, "rank": 49, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "British Classics", "title": "Lady Chatterley's Lover", "author": "D. H. Lawrence", "top100": true, "rank": 46, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "British Classics", "title": "1984", "author": "George Orwell", "top100": true, "rank": 25, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "World Classics", "title": "Don Quixote", "author": "Miguel de Cervantes", "top100": true, "rank": 68, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "World Classics", "title": "Crime and Punishment", "author": "Fyodor Dostoyevsky", "top100": true, "rank": 11, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "World Classics", "title": "The Great Gatsby", "author": "F. Scott Fitzgerald", "top100": true, "rank": 3, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "World Classics", "title": "Les Misérables", "author": "Victor Hugo", "top100": true, "rank": 16, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "World Classics", "title": "To Kill a Mockingbird", "author": "Harper Lee", "top100": true, "rank": 2, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "World Classics", "title": "Moby-Dick", "author": "Herman Melville", "top100": true, "rank": 17, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "World Classics", "title": "Anna Karenina", "author": "Leo Tolstoy", "top100": true, "rank": 59, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "World Classics", "title": "War and Peace", "author": "Leo Tolstoy", "top100": true, "rank": 32, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "World Classics", "title": "The Adventures of Huckleberry Finn", "author": "Mark Twain", "top100": true, "rank": 73, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "World Classics", "title": "The Adventures of Tom Sawyer", "author": "Mark Twain", "top100": false, "rank": null, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "Mystery & Adventure", "title": "The Complete Sherlock Holmes Collection", "author": "Arthur Conan Doyle", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "Mystery & Adventure", "title": "The Lost World", "author": "Arthur Conan Doyle", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "Mystery & Adventure", "title": "The Count of Monte Cristo", "author": "Alexandre Dumas", "top100": true, "rank": 47, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "Mystery & Adventure", "title": "The Three Musketeers", "author": "Alexandre Dumas", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "Mystery & Adventure", "title": "Around the World in 80 Days", "author": "Jules Verne", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "Mystery & Adventure", "title": "The Invisible Man", "author": "H. G. Wells", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "Mystery & Adventure", "title": "The Time Machine", "author": "H. G. Wells", "top100": true, "rank": 63, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "Mystery & Adventure", "title": "The War of the Worlds", "author": "H. G. Wells", "top100": false, "rank": null, "revision": 2, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "Self-Improvement", "title": "Jonathan Livingston Seagull", "author": "Richard Bach", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "Self-Improvement", "title": "How to Win Friends and Influence People", "author": "Dale Carnegie", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "Self-Improvement", "title": "The Alchemist", "author": "Paulo Coelho", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "Self-Improvement", "title": "Men Are from Mars, Women Are from Venus", "author": "John Gray", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "Self-Improvement", "title": "Zero to One", "author": "Peter Thiel", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "Self-Improvement", "title": "Bulletproof Memory", "author": "(Memory & Study Guide)", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "History & Biography", "title": "History of Cleopatra, Queen of Egypt", "author": "Jacob Abbott", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "History & Biography", "title": "Freedom at Midnight", "author": "Larry Collins & Dominique Lapierre", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "History & Biography", "title": "The Making of a Nation: The Beginnings of Israel's History", "author": "Charles Foster Kent", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"shelf": "Religion & Faith", "title": "All About Jesus", "author": "Roger Quy", "top100": false, "rank": null, "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}];
+    const FALLBACK_NOVELS = [{"series": "Harry Potter", "bookNum": 1, "title": "Philosopher's Stone", "author": "J. K. Rowling", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "Harry Potter", "bookNum": 2, "title": "Chamber of Secrets", "author": "J. K. Rowling", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "Harry Potter", "bookNum": 3, "title": "Prisoner of Azkaban", "author": "J. K. Rowling", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "Harry Potter", "bookNum": 4, "title": "Goblet of Fire", "author": "J. K. Rowling", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "Harry Potter", "bookNum": 5, "title": "Order of the Phoenix", "author": "J. K. Rowling", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "Harry Potter", "bookNum": 6, "title": "Half-Blood Prince", "author": "J. K. Rowling", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "Harry Potter", "bookNum": 7, "title": "Deathly Hallows", "author": "J. K. Rowling", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "The Hardy Boys", "bookNum": 1, "title": "The Tower Treasure", "author": "Franklin W. Dixon", "revision": 1, "read": true, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "The Hardy Boys", "bookNum": 2, "title": "The House on the Cliff", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "The Hardy Boys", "bookNum": 3, "title": "The Secret of the Old Mill", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "The Hardy Boys", "bookNum": 4, "title": "The Missing Chums", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "The Hardy Boys", "bookNum": 5, "title": "Hunting for Hidden Gold", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "The Hardy Boys", "bookNum": 6, "title": "The Shore Road Mystery", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "The Hardy Boys", "bookNum": 7, "title": "The Secret of the Caves", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "The Hardy Boys", "bookNum": 8, "title": "The Mystery of Cabin Island", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "The Hardy Boys", "bookNum": 9, "title": "The Great Airport Mystery", "author": "Franklin W. Dixon", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "Dark Skies Saga", "bookNum": 1, "title": "Echoes of the Dark Sun", "author": "Joseph A. Sackett", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "Dark Skies Saga", "bookNum": 2, "title": "Dark Horizon", "author": "Joseph A. Sackett", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}, {"series": "Dark Skies Saga", "bookNum": 3, "title": "Veiled Shadows", "author": "Joseph A. Sackett", "revision": 1, "read": false, "coverUrl": "", "spineUrl": "", "spineColor": "", "dateCompleted": ""}];
+    const DEFAULT_ISBNS = {"Pride and Prejudice": "9780141439518", "Sense and Sensibility": "9780141439662", "Jane Eyre": "9780141441146", "Wuthering Heights": "9780141439556", "Alice in Wonderland": "9780141439761", "Robinson Crusoe": "9780141439822", "A Christmas Carol": "9780140439052", "A Tale of Two Cities": "9780141439600", "David Copperfield": "9780140439441", "Great Expectations": "9780141439563", "Hard Times": "9780141439679", "Oliver Twist": "9780141439747", "Ulysses": "9781840226355", "Lady Chatterley's Lover": "9780141441498", "1984": "9780451524935", "Don Quixote": "9780142437230", "Crime and Punishment": "9780140449136", "The Great Gatsby": "9780743273565", "Les Misérables": "9780451419439", "To Kill a Mockingbird": "9780060935467", "Moby-Dick": "9780142437247", "Anna Karenina": "9780143035008", "War and Peace": "9781400079988", "The Adventures of Huckleberry Finn": "9780142437179", "The Adventures of Tom Sawyer": "9780143039563", "The Complete Sherlock Holmes Collection": "9780553328257", "The Lost World": "9780486400600", "The Count of Monte Cristo": "9780140449266", "Around the World in 80 Days": "9780140449068", "The Invisible Man": "9780141439983", "The Time Machine": "9780553213515", "The War of the Worlds": "9780141441030", "Jonathan Livingston Seagull": "9780743278904", "How to Win Friends and Influence People": "9780671027032", "The Alchemist": "9780062315007", "Men Are from Mars, Women Are from Venus": "9780060574215", "Zero to One": "9780804139298", "Freedom at Midnight": "9780006388517", "All About Jesus": "9781932805734", "Philosopher's Stone": "9780747532743", "Chamber of Secrets": "9780747538486", "Prisoner of Azkaban": "9780747546290", "Goblet of Fire": "9780747550990", "Order of the Phoenix": "9780747551003", "Half-Blood Prince": "9780747581086", "Deathly Hallows": "9780747591054", "The Tower Treasure": "9780448089010", "The House on the Cliff": "9780448089027", "The Secret of the Old Mill": "9780448089034", "The Missing Chums": "9780448089041", "Hunting for Hidden Gold": "9780448089058", "The Shore Road Mystery": "9780448089065", "The Secret of the Caves": "9780448089072", "The Mystery of Cabin Island": "9780448089089", "The Great Airport Mystery": "9780448089096"};
+    const CHANGELOG = [{"version": "v1.7", "title": "Spine Refinements & Date Completed Support", "changes": ["Removed the green Top 100 dot from Library spines for a cleaner bookshelf look while keeping Top 100 in the Book Detail modal and List View.", "Refined Novel spines with extra spacing between the bottom clothbound band and the centered book number, removing the # prefix.", "Added optional Date Completed sync support from Google Sheets (MM/dd/yyyy), displayed below the status tags in the Book Detail modal (e.g., 28 Dec 2026)."]}, {"version": "v1.6", "title": "Visual Bookshelf (Spine View) & Book Detail Modal", "changes": ["Added a 2-way List | Spine view toggle across both Library and Novels, with uniform slim clothbound spines (24px × 148px), 8.5px serif titles, center-aligned top Read bookmark ribbons, and category plaques on each shelf.", "Added a read-only Book Detail modal displaying front cover artwork (with Google Sheet Cover URL, Open Library, and hardcover fallbacks) plus optional Spine URL / Spine Color sync support."]}, {"version": "v1.5", "title": "iOS Top Utility Bar & Safe-Area Polish", "changes": ["Moved sync status, version badge, Sync button, and Dark Mode toggle into a slim native iOS top utility bar with improved Dynamic Island / status bar clearance.", "Placed Personal Library and Novel Series as dedicated full-width large serif headings below the utility bar so titles are never clipped."]}, {"version": "v1.4", "title": "Read Status, Progress Tracking & Version History", "changes": ["Added Read (Yes/No) sync support with softened completed rows and a dedicated right-aligned bookmark ribbon icon.", "Added shelf/series read tallies, hairline progress bars, a bold read count in Total Books, and this tappable version badge; removed Top 100 rank pills from rows."]}, {"version": "v1.3", "title": "Bottom Navigation & Book Spine Redesign", "changes": ["Moved Library | Novels to a frosted-glass bottom tab bar and added informative subtitles to collapsed shelves and series.", "Replaced table rows with the Slim Book Spine list for both Library and Novels."]}, {"version": "v1.2", "title": "Novels Section & Dark Mode", "changes": ["Added a separate Novels view backed by a second Google Sheet tab, grouped by series and sorted by Book #.", "Replaced the settings icon with a system-aware Dark Mode toggle and tightened spacing with shelves collapsed by default."]}, {"version": "v1.1", "title": "Revision Tracking & Two-Row Controls", "changes": ["Added Revision column support and a Recent filter to view only the latest batch of added books.", "Moved the search bar to a full-width top row with Top 100 Only, Recent, and Expand All on the second row."]}, {"version": "v1.0", "title": "Initial Standalone PWA", "changes": ["Launched standalone installable PWA on GitHub Pages with live Google Sheets CSV sync, offline caching, expandable shelves, search, and Penguin Top 100 tracking."]}];
 
     const CLOTH_PALETTE = [
       '#2c4a3e', '#5a2d35', '#2a3d54', '#6b4c2a', '#3d3554',
@@ -1229,7 +1230,6 @@
     const pageTitleEl = document.getElementById('pageTitle');
     const shelfListEl = document.getElementById('shelfList');
     const shelfKeyBar = document.getElementById('shelfKeyBar');
-    const keyTop100Item = document.getElementById('keyTop100Item');
     const searchInput = document.getElementById('searchInput');
     const statsGrid = document.getElementById('statsGrid');
     const statTotalEl = document.getElementById('statTotal');
@@ -1279,10 +1279,50 @@
     }
 
     function getCoverUrl(item) {
-      if (item.coverUrl && item.coverUrl.trim()) return item.coverUrl.trim();
+      if (item.coverUrl && item.coverUrl.trim()) {
+        const val = item.coverUrl.trim();
+        if (val.toLowerCase() === 'clothbound' || val.toLowerCase() === 'none') return '';
+        return val;
+      }
       const isbn = DEFAULT_ISBNS[item.title];
       if (isbn) return `https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false`;
       return '';
+    }
+
+    // Format Google Sheets date (e.g., 12/28/2026) as "28 Dec 2026"
+    function formatDateCompleted(raw) {
+      if (!raw || !raw.trim()) return '';
+      const s = raw.trim();
+      const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      // MM/DD/YYYY or M/D/YYYY
+      let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) {
+        const month = parseInt(m[1], 10);
+        const day = parseInt(m[2], 10);
+        const year = parseInt(m[3], 10);
+        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+          return `${day} ${MONTHS[month - 1]} ${year}`;
+        }
+      }
+
+      // YYYY-MM-DD (ISO)
+      m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+      if (m) {
+        const year = parseInt(m[1], 10);
+        const month = parseInt(m[2], 10);
+        const day = parseInt(m[3], 10);
+        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+          return `${day} ${MONTHS[month - 1]} ${year}`;
+        }
+      }
+
+      // Fallback native Date parsing
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+      }
+      return s;
     }
 
     // Theme management
@@ -1339,6 +1379,7 @@
       const coverUrl = getCoverUrl(item);
       const clothColor = getSpineColor(item);
       const isRecent = (item.revision || 1) === latestRev;
+      const formattedDate = formatDateCompleted(item.dateCompleted || '');
 
       const badges = [];
       if (item.read) {
@@ -1376,6 +1417,7 @@
             ${item.author ? `<div class="detail-author">${escapeHtml(item.author)}</div>` : ''}
             <div class="detail-group">${escapeHtml(groupLabel)}</div>
             <div class="detail-badges">${badges.join('')}</div>
+            ${formattedDate ? `<div class="detail-completed">Completed · <strong>${escapeHtml(formattedDate)}</strong></div>` : ''}
           </div>
         </div>
       `;
@@ -1467,6 +1509,7 @@
       const coverIdx = headers.findIndex(h => h.includes('cover'));
       const spineUrlIdx = headers.findIndex(h => h.includes('spine url') || h === 'spine');
       const spineColorIdx = headers.findIndex(h => h.includes('spine color') || h === 'color');
+      const dateCompletedIdx = headers.findIndex(h => h.includes('date completed') || h.includes('completed'));
 
       if (shelfIdx === -1 || titleIdx === -1) return [];
 
@@ -1490,8 +1533,9 @@
         const coverUrl = coverIdx !== -1 ? (r[coverIdx] || '').trim() : '';
         const spineUrl = spineUrlIdx !== -1 ? (r[spineUrlIdx] || '').trim() : '';
         const spineColor = spineColorIdx !== -1 ? (r[spineColorIdx] || '').trim() : '';
+        const dateCompleted = dateCompletedIdx !== -1 ? (r[dateCompletedIdx] || '').trim() : '';
 
-        parsed.push({ shelf, title, author, top100, rank, revision, read, coverUrl, spineUrl, spineColor });
+        parsed.push({ shelf, title, author, top100, rank, revision, read, coverUrl, spineUrl, spineColor, dateCompleted });
       }
       return parsed;
     }
@@ -1510,6 +1554,7 @@
       const coverIdx = headers.findIndex(h => h.includes('cover'));
       const spineUrlIdx = headers.findIndex(h => h.includes('spine url') || h === 'spine');
       const spineColorIdx = headers.findIndex(h => h.includes('spine color') || h === 'color');
+      const dateCompletedIdx = headers.findIndex(h => h.includes('date completed') || h.includes('completed'));
 
       if (seriesIdx === -1 || titleIdx === -1) return [];
 
@@ -1532,8 +1577,9 @@
         const coverUrl = coverIdx !== -1 ? (r[coverIdx] || '').trim() : '';
         const spineUrl = spineUrlIdx !== -1 ? (r[spineUrlIdx] || '').trim() : '';
         const spineColor = spineColorIdx !== -1 ? (r[spineColorIdx] || '').trim() : '';
+        const dateCompleted = dateCompletedIdx !== -1 ? (r[dateCompletedIdx] || '').trim() : '';
 
-        parsed.push({ series, bookNum, title, author, revision, read, coverUrl, spineUrl, spineColor });
+        parsed.push({ series, bookNum, title, author, revision, read, coverUrl, spineUrl, spineColor, dateCompleted });
       }
       return parsed;
     }
@@ -1581,7 +1627,6 @@
       }
 
       shelfKeyBar.classList.toggle('hidden', !isSpine);
-      keyTop100Item.classList.toggle('hidden', !isLibrary);
       shelfListEl.className = isSpine ? 'bookcase-list' : 'shelf-list';
     }
 
@@ -1645,12 +1690,16 @@
         ? `background-color:${escapeHtml(color)};background-image:url('${escapeHtml(item.spineUrl.trim())}');`
         : `background-color:${escapeHtml(color)};`;
 
-      const bottomBadge = isNovel
-        ? (item.bookNum !== null ? `<span class="spine-novel-num">#${escapeHtml(item.bookNum)}</span>` : '')
-        : (item.top100 ? `<span class="spine-top100-dot" title="Penguin Top 100"></span>` : '');
+      const bottomBadge = isNovel && item.bookNum !== null
+        ? `<span class="spine-novel-num">${escapeHtml(item.bookNum)}</span>`
+        : '';
+
+      const classes = ['book-spine'];
+      if (isNovel) classes.push('is-novel');
+      if (hasSpineImg) classes.push('has-spine-img');
 
       return `
-        <button class="book-spine ${hasSpineImg ? 'has-spine-img' : ''}" type="button" data-item-idx="${idx}" style="${bgStyle}" title="${escapeHtml(item.title)}" aria-label="${escapeHtml(item.title)}">
+        <button class="${classes.join(' ')}" type="button" data-item-idx="${idx}" style="${bgStyle}" title="${escapeHtml(item.title)}" aria-label="${escapeHtml(item.title)}">
           ${item.read ? SPINE_RIBBON_SVG : ''}
           <span class="spine-title-v">${escapeHtml(item.title)}</span>
           ${bottomBadge}

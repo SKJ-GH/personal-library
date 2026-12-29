@@ -1,12 +1,12 @@
 # Personal Library Catalog (PWA)
 
-A minimalist, offline-ready Progressive Web App (PWA) for organizing a personal book collection and novel series. Hosted as a static site on **GitHub Pages** and backed live by **Google Sheets**—so new books, covers, spines, and reading progress sync automatically without redeploying the app.
+A minimalist, offline-ready Progressive Web App (PWA) for organizing a personal book collection and novel series. Hosted as a static site on **GitHub Pages** and backed live by **Google Sheets**—so new books, covers, spines, reading progress, and completion dates sync automatically without redeploying the app.
 
 ## Features
 
 - **Two Dedicated Views:** Switch between **Library** (standalone books & classics organized by shelf) and **Novels** (multi-book series ordered by reading sequence) via a fixed bottom tab bar.
 - **List & Visual Bookshelf (Spine) Modes:** Toggle effortlessly between the compact **Option 4 Book Spine List** and a **Visual Bookshelf** with uniform slim clothbound spines (`24px × 148px`), category shelf plaques, and center-aligned top Read bookmark ribbons.
-- **Book Detail Modal & Real Covers:** Tap any book spine or list row to inspect its front cover artwork (synced via `Cover URL` or Open Library fallback), author, shelf/series, Top 100 status, and Read status.
+- **Book Detail Modal & Real Covers:** Tap any book spine or list row to inspect its front cover artwork (synced via `Cover URL`, Open Library, or clothbound fallback), author, shelf/series, status badges, and optional **Date Completed** (`28 Dec 2026`).
 - **Native iOS-Style Top Bar:** Slim top utility bar for sync status, version history, manual sync, and Dark Mode, paired with a full-width large serif page heading cleanly cleared below the iOS status bar.
 - **Reading Progress Tracking:** Completed books soften in contrast with a right-aligned bookmark ribbon icon in List mode (and a top-center ribbon in Spine mode), paired with shelf/series read tallies, hairline progress bars, and a live read counter in the stats bar.
 - **Instant Search & Stackable Filters:** Full-width search across titles, authors, and shelves/series, plus **Top 100 Only**, **Recent**, and **Expand All / Collapse All** controls.
@@ -37,9 +37,10 @@ The app separates the **UI** (hosted once on GitHub Pages) from the **data** (st
 | `Top 100 Rank` | Rank number (if applicable) |
 | `Revision` | Integer batch number used by the **Recent** filter |
 | `Read` | `Yes` / `No` reading status |
-| `Cover URL` *(optional)* | Direct image URL for front cover artwork |
+| `Cover URL` *(optional)* | Direct image URL for front cover artwork (or `clothbound`) |
 | `Spine URL` *(optional)* | Direct image URL for custom book spine artwork |
 | `Spine Color` *(optional)* | Hex color code (e.g. `#2b4538`) for clothbound spine |
+| `Date Completed` *(optional)* | Completion date in `MM/dd/yyyy` (e.g. `12/28/2026`), formatted as `28 Dec 2026` in the app |
 
 **`Novels` tab**
 | Column | Description |
@@ -50,9 +51,10 @@ The app separates the **UI** (hosted once on GitHub Pages) from the **data** (st
 | `Author` | Author name |
 | `Revision` | Integer batch number used by the **Recent** filter |
 | `Read` | `Yes` / `No` reading status |
-| `Cover URL` *(optional)* | Direct image URL for front cover artwork |
+| `Cover URL` *(optional)* | Direct image URL for front cover artwork (or `clothbound`) |
 | `Spine URL` *(optional)* | Direct image URL for custom book spine artwork |
 | `Spine Color` *(optional)* | Hex color code for clothbound spine |
+| `Date Completed` *(optional)* | Completion date in `MM/dd/yyyy` (e.g. `12/28/2026`), formatted as `28 Dec 2026` in the app |
 
 ## Project Files
 
@@ -62,6 +64,11 @@ The app separates the **UI** (hosted once on GitHub Pages) from the **data** (st
 - `icon-192.png` / `icon-512.png` — Home-screen app icons
 
 ## Version History
+
+### v1.7 — Spine Refinements & Date Completed Support
+- Removed the green Top 100 dot from Library spines for a cleaner visual bookshelf while preserving Top 100 indicators in the Book Detail modal and List View.
+- Added clean spacing between the bottom clothbound band and the horizontally centered book number on Novel spines, removing the `#` prefix.
+- Added optional `Date Completed` sync support (`MM/dd/yyyy` in Google Sheets), displayed below the status tags in the Book Detail modal as `28 Dec 2026`.
 
 ### v1.6 — Visual Bookshelf (Spine View) & Book Detail Modal
 - Added a 2-way **List | Spine** view toggle across both Library and Novels, featuring uniform slim clothbound spines (`24px × 148px`), `8.5px` serif titles (no author text), center-aligned top Read bookmark ribbons, and category plaques on each shelf.
