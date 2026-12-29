@@ -69,6 +69,8 @@ Feature: Novel series UI
       | First Volume |
       | Second Volume |
       | Standalone Start |
+    And the Novel spine for "First Volume" should show the book number "1" without a hash prefix
     When I open the details for "First Volume"
     Then the book detail title should be "First Volume"
     And the book detail group should be "Series One · Book #1"
+    And the book detail should show completed date "28 Dec 2026"

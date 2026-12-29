@@ -119,11 +119,14 @@ Feature: Personal library UI
       | Delta Novel |
     And the spine for "Alpha Title" should use the custom image and color
     And the spines should be 24 by 148 pixels
+    And the Library spine for "Alpha Title" should not show a Top 100 dot
+    And the book detail for "Alpha Title" should show the Penguin Top 100 badge
     When I open the details for "Alpha Title"
     Then the book detail dialog should be open
     And the book detail title should be "Alpha Title"
     And the book detail group should be "North Shelf"
     And the book detail cover should use "https://assets.test/alpha-cover.svg"
+    And the book detail should show completed date "28 Dec 2026"
     When I close book details
     Then the book detail dialog should be closed
 

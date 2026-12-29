@@ -1,7 +1,8 @@
-const CACHE_NAME = 'personal-library-v8';
+const CACHE_NAME = 'personal-library-v9';
 const APP_SHELL = [
   './',
   './index.html',
+  './core.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
