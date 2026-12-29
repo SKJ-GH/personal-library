@@ -16,7 +16,8 @@ Feature: Application chrome and preferences
   Scenario: Open and close version history
     When I open version history
     Then the version history dialog should be open
-    And the version history should contain 7 releases
+    And the version history should contain 8 releases
+    And the version history should include "Spine Refinements"
     And the version history should include "Visual Bookshelf"
     And the version history should include "Book Detail Modal"
     When I close version history

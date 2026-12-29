@@ -39,6 +39,7 @@ test('required PWA assets exist and icon PNG signatures are valid', () => {
 test('service worker has cache cleanup and network-first app shell behavior', () => {
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   assert.match(sw, /caches\.open\(CACHE_NAME\)/);
+  assert.match(sw, /'\.\/core\.js'/);
   assert.match(sw, /caches\.delete/);
   assert.match(sw, /cache\.match|caches\.match/);
   assert.match(sw, /docs\.google\.com/);

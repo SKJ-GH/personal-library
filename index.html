@@ -1191,7 +1191,16 @@
     </div>
   </dialog>
 
+  <script src="./core.js"></script>
   <script>
+    const {
+      parseCSV,
+      parseBoolRead,
+      escapeHtml,
+      getLatestRevision,
+      buildSeriesAuthorSubtitle
+    } = PersonalLibraryCore;
+
     const APP_VERSION = 'v1.7';
     const CATALOG_CSV_URL = "https://docs.google.com/spreadsheets/d/1ABovXehFk-HIWvUA3Bmgvph3rbt6oZsqAHqyVP7ouXM/gviz/tq?tqx=out:csv&sheet=Catalog";
     const NOVELS_CSV_URL = "https://docs.google.com/spreadsheets/d/1ABovXehFk-HIWvUA3Bmgvph3rbt6oZsqAHqyVP7ouXM/gviz/tq?tqx=out:csv&sheet=Novels";
@@ -1440,60 +1449,6 @@
       bookDetailModal.showModal();
     }
 
-    // RFC-4180 CSV parser
-    function parseCSV(text) {
-      const rows = [];
-      let row = [];
-      let field = '';
-      let inQuotes = false;
-
-      for (let i = 0; i < text.length; i++) {
-        const c = text[i];
-        const next = text[i + 1];
-
-        if (inQuotes) {
-          if (c === '"' && next === '"') {
-            field += '"';
-            i++;
-          } else if (c === '"') {
-            inQuotes = false;
-          } else {
-            field += c;
-          }
-        } else {
-          if (c === '"') {
-            inQuotes = true;
-          } else if (c === ',') {
-            row.push(field.trim());
-            field = '';
-          } else if (c === '\n' || (c === '\r' && next === '\n')) {
-            if (c === '\r') i++;
-            row.push(field.trim());
-            if (row.some(cell => cell !== '')) rows.push(row);
-            row = [];
-            field = '';
-          } else if (c === '\r') {
-            row.push(field.trim());
-            if (row.some(cell => cell !== '')) rows.push(row);
-            row = [];
-            field = '';
-          } else {
-            field += c;
-          }
-        }
-      }
-      if (field.length > 0 || row.length > 0) {
-        row.push(field.trim());
-        if (row.some(cell => cell !== '')) rows.push(row);
-      }
-      return rows;
-    }
-
-    function parseBoolRead(val) {
-      const s = (val || '').trim().toLowerCase();
-      return s === 'yes' || s === 'true' || s === '1' || s === 'read';
-    }
-
     function csvToBooks(csvText) {
       const rows = parseCSV(csvText);
       if (rows.length < 2) return [];
@@ -1582,32 +1537,6 @@
         parsed.push({ series, bookNum, title, author, revision, read, coverUrl, spineUrl, spineColor, dateCompleted });
       }
       return parsed;
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function getLatestRevision(list) {
-      if (!list || list.length === 0) return 1;
-      return Math.max(...list.map(item => item.revision || 1));
-    }
-
-    function buildSeriesAuthorSubtitle(items) {
-      const seen = new Set();
-      const authors = [];
-      for (const n of items) {
-        const a = (n.author || '').trim();
-        if (a && !seen.has(a)) {
-          seen.add(a);
-          authors.push(a);
-        }
-      }
-      return authors.join(', ');
     }
 
     function updateActionRowLayout() {

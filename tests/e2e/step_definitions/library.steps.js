@@ -232,3 +232,29 @@ Then('the book detail cover should use {string}', async function (url) {
 Then('the book detail cover fallback should show {string}', async function (title) {
   assert.equal(await this.page.locator('#bookDetailBody .cover-fallback-title').textContent(), title);
 });
+
+Then('the Library spine for {string} should not show a Top 100 dot', async function (title) {
+  const spine = this.page.locator(`#shelfList .book-spine[aria-label=${JSON.stringify(title)}]`);
+  assert.equal(await spine.locator('.top100-dot, .spine-top100-dot, .spine-dot').count(), 0);
+});
+
+Then('the book detail for {string} should show the Penguin Top 100 badge', async function (title) {
+  await this.page.locator(`#shelfList .book-spine[aria-label=${JSON.stringify(title)}]`).click();
+  const badges = await this.page.locator('#bookDetailBody .detail-badges').textContent();
+  assert.ok(badges.includes('Penguin Top 100'));
+  await this.page.locator('#closeDetailBtn').click();
+});
+
+Then('the Novel spine for {string} should show the book number {string} without a hash prefix', async function (title, number) {
+  const spine = this.page.locator(`#shelfList .book-spine[aria-label=${JSON.stringify(title)}]`);
+  const numberText = await spine.locator('.spine-novel-num').textContent();
+  assert.equal(numberText, number);
+  assert.ok(!numberText.startsWith('#'));
+});
+
+Then('the book detail should show completed date {string}', async function (date) {
+  assert.equal(
+    await this.page.locator('#bookDetailBody .detail-completed').textContent(),
+    `Completed · ${date}`
+  );
+});
